@@ -38,3 +38,6 @@ dsh-plugins/
 
 # 问答沉淀的本地镜像（每台机器各自一份，不入库）
 .data/
+
+# 误入的下载样例（frontend-design skill 导出物，与数仓无关，本地文件可自行删除）
+_dl_sample.json
