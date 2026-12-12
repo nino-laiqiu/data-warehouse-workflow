@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "sk-sql-dml input",
+  "type": "object",
+  "required": ["table_name", "operation", "partition"],
+  "additionalProperties": false,
+  "properties": {
+    "table_name": {
+      "type": "string",
+      "pattern": "^([a-z][a-z0-9_]*\\.)?[a-z][a-z0-9_]*$",
+      "description": "目标表；生产契约要求带库名"
+    },
+    "operation": {
+      "type": "string",
+      "enum": ["INSERT OVERWRITE"],
+      "description": "只允许 INSERT OVERWRITE——追加式（INSERT INTO）不幂等；全表覆盖会清空整表"
+    },
+    "partition": {
+      "type": "object",
+      "required": ["field", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "field": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "value": { "type": "string", "description": "分区值表达式，如 '20261122' 或 ${dt}；不允许留空" }
+      },
+      "description": "必须显式指定分区，不许全表覆盖"
+    },
+    "source_tables": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "pattern": "^([a-z][a-z0-9_]*\\.)?[a-z][a-z0-9_]*$" },
+      "description": "上游表清单；缺分区依赖时用于报依赖缺口"
+    },
+    "target_ddl": {
+      "type": "string",
+      "minLength": 20,
+      "description": "目标表 DDL 全文（校验列数与 SELECT 列数一致时传入；也可用 --ddl 文件代替）"
+    },
+    "comment_ref": {
+      "type": "string",
+      "pattern": "REQ-\\d{8}-\\d{2}|^(GMV|AOV|ORDER_CNT|REFUND_RATE|M_[A-Z0-9_]+)$",
+      "description": "口径引用：REQ 编号或本体指标 id，必须出现在 SQL 注释里"
+    },
+    "retry_note": {
+      "type": "string",
+      "minLength": 4,
+      "description": "重跑说明：同参数重跑结果一致的依据（如'分区按 dt 覆盖，天然幂等'）"
+    }
+  }
+}

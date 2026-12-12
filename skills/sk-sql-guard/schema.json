@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "sk-sql-guard input",
+  "type": "object",
+  "required": ["sql"],
+  "additionalProperties": false,
+  "properties": {
+    "sql": {
+      "type": "string",
+      "minLength": 10,
+      "description": "待审核的 SQL 全文（查询或写入）"
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["auto", "query", "write"],
+      "default": "auto",
+      "description": "auto=按开头自动判断；query=强制按只读查询红线；write=强制按写入红线（B 线三条）"
+    },
+    "target_ddl": {
+      "type": "string",
+      "minLength": 20,
+      "description": "目标表 DDL 全文（写入类校验列数一致时传入；也可用 --ddl 文件代替）"
+    },
+    "expect": {
+      "type": "string",
+      "enum": ["pass", "violations"],
+      "description": "测试场景用：期望结果，用于正反用例自证"
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "这条 SQL 的用途说明（建议，不强制）"
+    }
+  }
+}

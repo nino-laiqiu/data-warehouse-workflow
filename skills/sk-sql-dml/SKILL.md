@@ -1,15 +1,15 @@
 ---
 name: sk-sql-dml
-version: 0.1.0
+version: 0.2.0
 owner: 开发者1/开发者2
-status: spec
+status: implemented
 stage: P2
 ---
 
 # sk-sql-dml — 生成幂等的分区写入 SQL
 
-> 状态：**只有规格，没有实现**。本文定义"这个技能存在、什么时候被调用、凭什么算过"。
-> 实现时要补：`schema.json`（输入输出契约）、`validate.py`（判据代码化）、至少 3 条正反用例。
+> 状态：**已实现**（validate.py + schema.json + 正反用例）。2026-12-12 落地，判据全部可机检。
+> 实现：`validate.py --sql out.sql [--ddl target.ddl] [--input contract.json] [--json]`；用例 `.tmp/test_guard_dml.py`。
 
 ## 什么时候被调用
 
@@ -25,10 +25,11 @@ model_design + 目标表 DDL + 上游表
 
 ## 判据（怎么算过）
 
-- INSERT OVERWRITE 指定分区，不许全表覆盖
+- INSERT OVERWRITE 指定分区，不许全表覆盖（允许 WITH 前缀；禁 INSERT INTO 追加）
 - 重跑同参数结果一致（幂等）
-- 字段数/类型与 DDL 一致
-- 每条 SQL 带用途注释与口径引用
+- 字段数/类型与 DDL 一致（带 --ddl 时校验列数）
+- 每条 SQL 带用途注释与口径引用（REQ-YYYYMMDD-NN 或本体指标 id）
+- 禁 SELECT * 写入、括号配平、单语句
 
 ## 失败怎么处理
 
