@@ -32,3 +32,6 @@
 | 2026-11-28 | `04_踩坑/hive-partition-duplicate-column.md` | 补充「检查落在哪」：check_partition_not_in_columns 的实现位置 + 纯 SQL 模式也生效 + 反例文件 | knowledge/index.md | 人 |
 | 2026-11-28 | `04_踩坑/aov-vs-arpu.md` | 新增：客单价 AOV 与人均消费额 ARPU 的区分（来自问答沉淀 C-20261128-01） | 无引用 | 人 |
 | 2026-11-28 | `wiki/04-维表.md` | 补 dim_user_df 的 birthday/is_test 字段与 age_range、city_level 的口径说明（REQ-20261122-02 对齐时发现） | knowledge/wiki/README.md | 人 |
+| 2026-12-12 | `wiki/01-命名与词根.md` | 扩充词根表：新增 | knowledge/wiki/README.md, docs/SQL开发经验11条.md, docs/核心能力与自动化.md, knowledge/词根缺失.md, requirements/渠道GMV日报需求20261122/需求开发员/监督者/comparison.md | 人 |
+| 2026-12-12 | `特殊词.md` | 扩充词根表：新增 | docs/SQL开发经验11条.md, knowledge/wiki/01-命名与词根.md, knowledge/词根缺失.md, tools/check_naming.py | 人 |
+| 2026-12-12 | `词根缺失.md` | 扩充词根表：新增 | docs/SQL开发经验11条.md, knowledge/wiki/01-命名与词根.md, knowledge/特殊词.md, tools/check_naming.py | 人 |

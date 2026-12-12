@@ -153,9 +153,19 @@ python tools/chat.py chat "近30天城市等级支付用户数"        # → SQL
 python tools/chat.py journal --run R-1 --type gate         # → 只看门禁事件
 python tools/chat.py task --role developer-1 --req 画像标签需求20261122 --stage P2
 python tools/chat.py serve --port 8765                     # 同契约的本地 HTTP（POST /v1/chat 等四端点）
+
+# 23. 命名机检：字段段必须命中词根或特殊词表，否则报缺失（登记 knowledge/词根缺失.md）
+python tools/check_naming.py --req 画像标签需求20261122
+
+# 24. SQL 开发经验机检（R3/R5/R7/R8/R9）：禁 double / distinct / 组合非空判断 / 别名规范 / 加列单独存放
+python tools/check_sql_rules.py --req 画像标签需求20261122
 ```
 
-十七个校验器（另有问答沉淀与候选转正两条链路） + 需求雷达 + 调度执行器都不依赖第三方库（本机没有 PyYAML / jsonschema），失败时返回非 0 退出码与机器可读原因。
+十九个校验器（另有问答沉淀与候选转正两条链路） + 需求雷达 + 调度执行器都不依赖第三方库（本机没有 PyYAML / jsonschema），失败时返回非 0 退出码与机器可读原因。
+
+流程的 8 步总览（变更检测 → 需求分析 → 人工确认 → 双轨开发 → 监督比对 → 人工拍板 → 质检门 → 环境验证）与人怎么进来，见 [`docs/流程总览.md`](docs/流程总览.md)；
+验证分两段（测试环境三点验证 / 现网复制验证 + 备份清单），模板在 [`templates/docs/测试环境验证.md`](templates/docs/测试环境验证.md) 与 [`templates/docs/现网验证备份清单.md`](templates/docs/现网验证备份清单.md)；
+字段命名的词根机制与 SQL 开发 11 条经验，见 [`docs/SQL开发经验11条.md`](docs/SQL开发经验11条.md)。
 
 推送通道的原理、失败排查表、新窗口冷启动清单，见 [`docs/推送流程.md`](docs/推送流程.md)。
 角色怎么被 subagent 真跑，见 [`docs/角色运行.md`](docs/角色运行.md)；
@@ -174,7 +184,7 @@ python tools/chat.py serve --port 8765                     # 同契约的本地 
 > 双轨并行不是为了多写一版，而是为了让"选择"留下证据——裁决有据，才敢上生产。
 > 门禁只认证据，不认完成度；调度退到外层，主线只留人做判断。
 
-目前成色：结构定型 · 画像标签需求 P0–P6 走通（G5 有条件放行、H3 待签）· 渠道 GMV 角色真并行跑过一轮 · 调度脚本就位、尚未接入计划任务。
+目前成色：结构定型 · 画像标签需求 P0–P6 走通（G5 有条件放行、H3 待签）· 渠道 GMV 角色真并行跑过一轮 · 调度脚本就位、尚未接入计划任务 · 词根机制与 SQL 开发 11 条经验已落地（max 命名检查入库）。
 
 | 阶段 | 产出 | 状态 |
 |---|---|---|

@@ -1,5 +1,5 @@
 {"id": "k-0001", "path": "03_范例/example-gmv-by-channel.md", "title": "从问句到可信 SQL：各渠道 GMV 走查", "tags": ["ecommerce", "gmv", "sql", "example"], "verified_by": "manual", "sha256": "6b440879b6279ff2567d097b01f588c6602c70ca75f426e00a493f43426714ca", "updated": "2026-11-28"}
-{"id": "k-0002", "path": "wiki/01-命名与词根.md", "title": "命名规范与常用词根（amt/cnt/qty/rate）", "tags": ["naming", "glossary", "standard"], "verified_by": null, "sha256": "07561f72d55b780c0f651c538fd8a352d38480fdc278c4efae18a05fb44cd4a4", "updated": "2026-11-28"}
+{"id": "k-0002", "path": "wiki/01-命名与词根.md", "title": "命名规范与常用词根（amt/cnt/qty/rate）", "tags": ["naming", "glossary", "standard"], "verified_by": null, "sha256": "aeb01cb638b78123eb06d1d953346fe0887117267a192ccdcf2e42d808149c21", "updated": "2026-12-12"}
 {"id": "k-0003", "path": "wiki/02-度量与指标.md", "title": "度量清单与 12 个常用指标公式", "tags": ["metric", "measure", "additivity"], "verified_by": null, "sha256": "196c92a29bc22e83301e7904748a0ee878aafe74e5afc56a67b2e08242d5b688", "updated": "2026-11-28"}
 {"id": "k-0004", "path": "wiki/03-事实表.md", "title": "10 张常用事实表：粒度/主键/上下游/坑", "tags": ["table", "dwd", "dws", "ads"], "verified_by": null, "sha256": "64a633e3fdfe6966f94f9e9804f74397a0dd2112bafd90b3eea14bd4a10c8414", "updated": "2026-11-28"}
 {"id": "k-0005", "path": "wiki/04-维表.md", "title": "6 张维表与 SCD 取数写法", "tags": ["dim", "scd", "join"], "verified_by": null, "sha256": "a4392718506705576a2737ab83d728a854cf84e23498e0e5a8574b93c90ae972", "updated": "2026-11-28"}
@@ -7,3 +7,6 @@
 {"id": "k-0007", "path": "04_踩坑/hive-partition-duplicate-column.md", "title": "hive-partition-duplicate-column", "tags": [], "verified_by": null, "sha256": "7ee40a31aedb79c33f6756e941f26eddc7ed82340c35b4ec1a5b32a8e50c9d0a", "updated": "2026-11-28"}
 {"id": "k-0010", "path": "wiki/README.md", "title": "README", "tags": [], "verified_by": null, "sha256": "f9d58ee14f8eaa3472d5b1fdbbec0c293fba498c69e829bf6377af73d9c81470", "updated": "2026-11-28"}
 {"id": "k-0011", "path": "04_踩坑/aov-vs-arpu.md", "title": "aov-vs-arpu", "tags": [], "verified_by": null, "sha256": "8ba6a979f687884011f8530dbc07f92703931c3cd1dd1a3b64c5071b90dff064", "updated": "2026-11-28"}
+{"id": "k-0012", "path": "特殊词.md", "title": "特殊词", "tags": [], "verified_by": null, "sha256": "656bff3443b6420f53935a07b995c33d5be399692b89ceac1f846f6945cbf061", "updated": "2026-12-12"}
+{"id": "k-0013", "path": "词根缺失.md", "title": "词根缺失", "tags": [], "verified_by": null, "sha256": "3eca1c3d923f091b1738c94c3ec2935feeefa726de8e37c73f8a7e27fa141d0d", "updated": "2026-12-12"}
+{"id": "k-0014", "path": "index.md", "title": "知识库导航与变更记录（index）", "tags": ["index", "meta"], "verified_by": null, "sha256": "0ee64440231adfc7850cbd5bd6c1a6dbdf96b5ced9832180f1919c26206222d3"}
