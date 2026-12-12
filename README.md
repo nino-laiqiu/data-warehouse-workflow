@@ -172,7 +172,7 @@ python tools/check_sql_rules.py --req 画像标签需求20261122
 第二遍双轨（渠道 GMV 日报）用 subagent 真跑后的复盘——隔离/门禁/手工过门三个问题的实测结论，见 [`docs/复盘-第二遍双轨.md`](docs/复盘-第二遍双轨.md)；定时怎么接，见 [`docs/调度.md`](docs/调度.md)；
 外部系统（含其他问答系统）怎么把分析师问答送进来，见 [`docs/问答采集接口.md`](docs/问答采集接口.md)；
 人怎么进入这套工作流（取数问答 / 口径澄清 / 派活），见 [`docs/对话界面.md`](docs/对话界面.md)；
-14 个技能的判据与排期（A 线四个按用户决定不排实现），见 [`docs/技能清单.md`](docs/技能清单.md)。
+14 个技能的判据与排期（A 线四个暂缓，规格保留备查，随时可复用），见 [`docs/技能清单.md`](docs/技能清单.md)。
 七个核心能力（多智能体协作 / 知识库驱动 / 需求自动化 / 全过程留痕 / 记忆体系 / 开发规范 / 定时巡检）的定义与缺口，见 [`docs/核心能力与自动化.md`](docs/核心能力与自动化.md)。
 九类核心资产（双轨工作流 / agents / skills / wiki / 记忆 / 追踪 / 定时任务 / 全局规范 / 问答沉淀，加本体作底座）各自的维护者、判据与校验命令，见 [`docs/核心资产.md`](docs/核心资产.md)；全仓约法见 [`docs/全局规范.md`](docs/全局规范.md)。
 
@@ -192,7 +192,7 @@ python tools/check_sql_rules.py --req 画像标签需求20261122
 | M1 骨架 | 目录 + 校验器 + 一份示例 skill/agent | ✅ |
 | M1 本体 + 知识库 | `ontology/` `knowledge/` 填内容 | ✅ 17 个本体文件 + 6 页 wiki |
 | M2 角色与流程 | `requirements/` `agents/`(5 角色) `flow/`(P0–P6 / G0–G6) | ✅ 本版（双轨制） |
-| M2a A 线最小闭环 | `skills/sk-qry-*` | 用户决定不做（规格保留备查） |
+| M2a A 线最小闭环 | `skills/sk-qry-*` | 暂缓（规格保留备查，随时可恢复） |
 | M2b B 线 Skills | `skills/sk-req-*` `sk-sql-*` `sk-ont-validate` | 部分（已实现 sk-req-register / sk-req-validate / sk-sql-ddl / sk-sql-dml / sk-sql-guard） |
 | M3 契约落地 | `contracts/` 9 个设计契约 + 5 个附加契约 | ✅ 9/9（每个契约都有 example 且过校验） |
 | M4 电商域闭环 | `requirements/画像标签需求20261122/需求开发员/` | ✅ P0–P6 全跑通（REQ-20261122-02，H3 待人工放行） |
