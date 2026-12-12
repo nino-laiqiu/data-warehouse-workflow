@@ -8,14 +8,15 @@ requirements/
 ├── templates/                       模板，不是需求
 ├── 画像标签需求20261122/             ← 一个需求的总目录，名字只出现一次
 │   ├── 反馈者/
-│   │   └── REQ-20261122-02.md       原话 + 来源 + sha256
+│   │   └── REQ-20261122-02.md       原话 + 来源 + sha256（支持 .md / .xlsx）
 │   ├── 需求分析员/
-│   │   └── REQ-20261122-02.md       8 段合同，待确认项为空
+│   │   ├── REQ-20261122-02.md       数据口径报告（唯一指定开发文档）
+│   │   └── 探查/                     数据探查 SQL 与结论（口径的实证依据）
 │   └── 需求开发员/
-│       ├── developer-1/             （轨 A：SQL + design-notes.md + self-check.md）
+│       ├── developer-1/             （轨 A：sql/*.sql + 问题清单.md）
 │       ├── developer-2/             （轨 B：同上，互不可见）
 │       ├── 监督者/                   （comparison.md、verdict.md、comparison_report.json、final/）
-│       └── journal.jsonl            （追踪者的账本）
+│       └── journal.jsonl            （追踪者的账本：查数SQL/验证脚本/问答/修改记录）
 └── 渠道GMV日报需求20261122/
     ├── 反馈者/REQ-20261122-01.md
     └── 需求分析员/REQ-20261122-01.md
@@ -66,9 +67,9 @@ python tools/check_layout.py
 
 改过原件的文件**不允许重新登记**，必须另存 `-v2`。这是唯一能发现"有人偷偷改证据"的机制。
 
-## 需求分析员：翻译稿
+## 需求分析员：数据口径报告
 
-用 [templates/REQ-translation-template.md](templates/REQ-translation-template.md)，8 段缺一不可：
+用 [templates/REQ-translation-template.md](templates/REQ-translation-template.md)，前置 §0 数据探查结论 + 8 段缺一不可：
 
 ```bash
 python skills/sk-req-validate/validate.py \
@@ -77,18 +78,21 @@ python skills/sk-req-validate/validate.py \
 
 这条命令就是 G1。它拦四类东西：段没写全、待确认项非空、引用了本体里不存在的 id、验收标准不可断言。
 
-翻译稿里**「待确认项」不为空就不许开工**——让开发者去猜口径，等于把返工提前变成必然。
+报告里**「待确认项」不为空就不许开工**——让开发者去猜口径，等于把返工提前变成必然。
+
+数据口径报告是**双轨开发的唯一指定开发文档**：开发者 1/2 只读这份报告 + 本体 + 知识库；
+报告里没写的，开发者不许自己决定（写进 `问题清单.md`，P3 由监督者裁决）。
 
 ## 流转（都在同一个需求目录里发生）
 
 ```
-<需求目录>/反馈者/REQ-xxx.md                  原话 + 来源 + sha256
+<需求目录>/反馈者/REQ-xxx.md                  原话 + 来源 + sha256（.md / .xlsx）
    │  P0 需求入库                              gate G0（+ check_layout）
    ▼
-<需求目录>/需求分析员/REQ-xxx.md              8 段合同，待确认项为空
-   │  P1 需求翻译                              gate G1（含 HITL：口径确认）
+<需求目录>/需求分析员/REQ-xxx.md              数据口径报告（§0 探查结论 + 8 段）
+   │  P1 翻译 + 探查                           gate G1（含 HITL：口径确认）
    ▼
-<需求目录>/需求开发员/developer-1/  ∥  developer-2/     互不可见
+<需求目录>/需求开发员/developer-1/  ∥  developer-2/     互不可见（sql/*.sql + 问题清单.md）
    │  P2 双轨开发                              gate G2
    ▼
 <需求目录>/需求开发员/监督者/{comparison.md,verdict.md,final/}

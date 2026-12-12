@@ -14,7 +14,7 @@
   1. REQ 文件不在 <需求目录>/<角色>/ 下（平铺、或塞进需求根目录）
   2. 需求目录名不合规（缺"需求YYYYMMDD"或用了空格/标点）
   3. 登记簿路径不存在，或 requirement_dir 与所在目录不符
-  4. 有原件但没有翻译稿
+  4. 有原件但没有数据口径报告
   5. 开了开发目录但缺 developer-1/developer-2/监督者/journal
   6. 需求目录里出现角色之外的杂物
   7. 旧的角色优先目录（requirements/反馈者 等）残留
@@ -76,9 +76,9 @@ def main(argv: list[str]) -> int:
                 errors.append(f"[{req_id}] 目录日期 {d} 与需求编号日期不一致")
         dirs_by_req[req_id] = actual_dir
 
-        # 4. 有原件必须有翻译稿
+        # 4. 有原件必须有数据口径报告
         if not (REQ_ROOT / actual_dir / "需求分析员" / f"{req_id}.md").exists():
-            errors.append(f"[{req_id}] 缺翻译稿: requirements/{actual_dir}/需求分析员/{req_id}.md")
+            errors.append(f"[{req_id}] 缺数据口径报告: requirements/{actual_dir}/需求分析员/{req_id}.md")
 
         # 5. 开发目录一旦开了，结构必须齐全
         dev = REQ_ROOT / actual_dir / "需求开发员"

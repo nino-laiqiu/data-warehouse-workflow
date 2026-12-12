@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "journal_entry.schema.json",
   "title": "journal_entry",
-  "description": "追踪者写入 requirements/<需求目录>/需求开发员/journal.jsonl 的一条事件。一行一个 JSON，只追加不修改。六类：conversation（问答）/ query（查询 SQL）/ artifact（修改事件）/ progress（进展）/ todo（待办）/ gate（门禁）。每类的必填字段在 tools/journal.py 的 REQUIRED_BY_TYPE 里，schema 只保证结构不写成别的东西。",
+  "description": "追踪者写入 requirements/<需求目录>/需求开发员/journal.jsonl 的一条事件。一行一个 JSON，只追加不修改。七类：conversation（问答/决策）/ query（查询 SQL）/ artifact（产物创建/修改）/ progress（进展）/ todo（待办）/ gate（门禁）/ rollback（修改或回退记录：改了什么、为什么改）。每类的必填字段在 tools/journal.py 的 REQUIRED_BY_TYPE 里，schema 只保证结构不写成别的东西。",
   "type": "object",
   "additionalProperties": false,
   "required": ["ts", "run_id", "type", "actor"],
@@ -14,7 +14,7 @@
     },
     "run_id": { "type": "string", "minLength": 1 },
     "type": {
-      "enum": ["conversation", "query", "artifact", "progress", "todo", "gate"]
+      "enum": ["conversation", "query", "artifact", "progress", "todo", "gate", "rollback"]
     },
     "actor": {
       "type": "string",
@@ -37,14 +37,14 @@
     "rowcount": { "type": "integer", "description": "query 可选：返回行数" },
     "duration_ms": { "type": "integer", "description": "query 可选：耗时毫秒" },
 
-    "path": { "type": "string", "description": "artifact 必填：被创建或修改的文件路径" },
-    "hash_before": { "type": "string", "description": "artifact 可选：改动前 sha256，新建为空串" },
-    "hash_after": { "type": "string", "description": "artifact 必填：改动后 sha256" },
-    "diff_summary": { "type": "string", "description": "artifact 可选：改了什么（一句话）" },
+    "path": { "type": "string", "description": "artifact/rollback 必填：被创建或修改（或回退）的文件路径" },
+    "hash_before": { "type": "string", "description": "artifact/rollback 可选：改动前 sha256，新建为空串" },
+    "hash_after": { "type": "string", "description": "artifact 必填：改动后 sha256；rollback 可选（回退到某文件）" },
+    "diff_summary": { "type": "string", "description": "artifact/rollback 可选：改了什么（一句话）" },
 
     "stage": {
-      "enum": ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "A1", "A2", "A3", "A4", "A5", "A6"],
-      "description": "progress 必填：在哪个阶段"
+      "enum": ["P0", "P1", "P2", "P3", "P3B", "P4", "P5", "P6", "A1", "A2", "A3", "A4", "A5", "A6"],
+      "description": "progress 必填：在哪个阶段（P3B = 试跑质检门）"
     },
     "state": {
       "enum": ["started", "done", "blocked"],
@@ -62,7 +62,7 @@
 
     "gate": { "type": "string", "description": "gate 必填：G0-G6 或 GA1-GA3" },
     "result": { "enum": ["pass", "fail", "waived"], "description": "gate 必填" },
-    "reason": { "type": "string", "description": "gate 在 fail/waived 时必填：原因要机器可读；pass 可用 refs 指向检查输出" },
+    "reason": { "type": "string", "description": "gate 在 fail/waived 时必填：原因要机器可读；pass 可用 refs 指向检查输出。rollback 必填：为什么改/为什么回退" },
 
     "todo_id": { "type": "string", "description": "todo 用：T-YYYYMMDD-NN；关单时引用同一个 id" },
     "refs": {

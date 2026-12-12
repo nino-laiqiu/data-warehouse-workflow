@@ -37,7 +37,8 @@ def sha256(path: Path) -> str:
 
 def title_of(path: Path) -> str:
     """尽量从文档里取一个像需求标题的字符串；取不到就用文件名。"""
-    if path.suffix.lower() == ".md":
+    suffix = path.suffix.lower()
+    if suffix == ".md":
         try:
             for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
                 line = line.strip()
@@ -46,6 +47,19 @@ def title_of(path: Path) -> str:
                 if line and not line.startswith(">"):
                     return line[:60]
         except OSError:
+            pass
+    elif suffix == ".xlsx":
+        # 原始需求支持 xlsx（2026-12-12 起）；取第一个 sheet 的第一个非空单元格
+        try:
+            sys.path.insert(0, str(ROOT / "tools"))
+            from xlsx_text import xlsx_sheets
+            for sheet in xlsx_sheets(path):
+                for row in sheet["rows"]:
+                    for cell in row:
+                        s = cell.strip()
+                        if s:
+                            return s[:60]
+        except Exception:
             pass
     return path.stem
 

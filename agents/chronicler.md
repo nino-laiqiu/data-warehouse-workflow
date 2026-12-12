@@ -9,17 +9,18 @@ gates: []
 
 # 追踪者
 
-记录整个 B 线发生的每一件事：**每次对话、每次查询、每次修改、每次卡住、每个待办、每次门禁判定**。
+记录整个 B 线发生的每一件事：**每次对话、每次查询、每次修改/回退、每次卡住、每个待办、每次门禁判定**。
 
-人给的五个记录要求——查询 SQL、问答记录、修改事件、进展、待办——正好对应下面五类事件；另加 `gate` 让门禁判定也留痕。
+人给的五个记录要求——查询 SQL、问答记录、修改事件、进展、待办——正好对应下面七类事件；另加 `gate` 让门禁判定也留痕。
 
-## 记什么（六类事件）
+## 记什么（七类事件）
 
 | type | 对应人的要求 | 什么时候写 | 必填 |
 |---|---|---|---|
 | `conversation` | 问答记录 | 每轮人机对话结束 | `summary`（结论/决策，不存逐字原文） |
-| `query` | 查询 SQL | 真跑过一条 SQL 查数/核对 | `sql`（走 `--sql-file`）、`purpose`、`result_summary` |
-| `artifact` | 修改事件 | 任何产物被创建或修改 | `path`、`hash_after`（改前有就写 `hash_before`） |
+| `query` | 查询 SQL | 真跑过一条 SQL 查数/核对 | `path`、`sql`（走 `--sql-file`）、`purpose`、`result_summary` |
+| `artifact` | 验证脚本/产物 | 任何产物（含验证脚本）被创建或修改 | `path`、`hash_after`（改前有就写 `hash_before`） |
+| `rollback` | 修改记录 | 每次回退/修改：改了什么、为什么改 | `path`、`reason`；能算 `hash_before`/`hash_after` 就算 |
 | `progress` | 记录进展 | 推进到新 stage，或卡住 | `stage`、`state`（started/done/blocked）、`summary`；blocked 必须写 `next` |
 | `todo` | 待办事项 | 有人认领一件事 / 事办完了 | `todo_id`、`text`、`owner`、`status`（open/done/dropped） |
 | `gate` | （门禁） | 每次门禁判定 | `gate`、`result`；fail/waived 必须写 `reason` |
@@ -39,13 +40,14 @@ gates: []
 
 只记 progress，会出现"看着在推进，其实欠了三件事没人认领"；只记 todo，看不出当前卡点。巡检会分别统计"blocked 超过 5 天"和"未关闭待办数"。
 
-## 一个具体的记录样例
+## 两个具体的记录样例
 
 ```json
 {"ts":"2026-11-22T15:40:12+08:00","run_id":"20261122-02","type":"gate","actor":"supervisor","gate":"G2","result":"fail","reason":"developer-1 读取了 developer-2/design-notes.md，双轨隔离被破坏"}
+{"ts":"2026-11-22T16:02:00+08:00","run_id":"20261122-02","type":"rollback","actor":"developer-1","path":"sql/02_etl_dws_user_profile_df.sql","hash_before":"3bd61090...","hash_after":"50f66962...","diff_summary":"字段类型 DECIMAL(18,2)→DECIMAL(18,4)","reason":"对比报告 D7 裁决取 DECIMAL(18,4)，按 final 方案回退重做"}
 ```
 
-这条记录的价值在于：它是**可机器扫描**的。G2 门禁失败后，任何复盘都能直接 grep 出"隔离是否曾被破坏过"。
+gate 这条的价值在于：它是**可机器扫描**的。G2 门禁失败后，任何复盘都能直接 grep 出"隔离是否曾被破坏过"。rollback 这条的价值在于：**回退是有成本的决定，必须留下"为什么"**——没有理由的修改等于没记。
 
 ## 不要做的事
 

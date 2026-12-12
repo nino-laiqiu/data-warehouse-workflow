@@ -88,7 +88,7 @@ def build_checks() -> list[dict]:
     for req in requirement_dirs():
         norm = req / "需求分析员"
         for doc in sorted(norm.glob("REQ-*.md")) if norm.exists() else []:
-            add(f"翻译稿 G1 {req.name}", "门禁", py("skills", "sk-req-validate", "validate.py") + ["--doc", rel(doc)])
+            add(f"报告 G1 {req.name}", "门禁", py("skills", "sk-req-validate", "validate.py") + ["--doc", rel(doc)])
 
         d = dev_dir(req)
         if not d:

@@ -5,11 +5,11 @@
     python skills/sk-req-register/validate.py --json
 
 只读，不修改任何文件。检查五件事：
-  1. 每个 REQ-*.md 都在 <需求目录>/反馈者/ 下（不许平铺）
-  2. 每个 REQ-*.md 都登记过
+  1. 每个 REQ-*.md / REQ-*.xlsx 都在 <需求目录>/反馈者/ 下（不许平铺）
+  2. 每个原始需求都登记过
   3. 登记时的 sha256 与当前文件一致（发现原件被改）
   4. 登记簿里的路径都真实存在
-  5. 模板五段与来源三要素齐全
+  5. 模板五段与来源三要素齐全（.md 原件）；.xlsx 跳过五段检查但必须能提取到文本
 """
 
 from __future__ import annotations
@@ -50,17 +50,19 @@ def main(argv: list[str]) -> int:
         by_path[r.get("path")] = r
 
     files = []
-    for p in sorted(inbox.rglob("REQ-*.md")):
+    for p in sorted(inbox.rglob("REQ-*")):
         if any(part.startswith("_") for part in p.parts):
             continue  # 草案/审阅/留档都不是原始需求
         if not p.is_file():
             continue
+        if p.suffix.lower() not in (".md", ".xlsx"):
+            continue  # 原始需求支持 .md / .xlsx
         rel = p.resolve().relative_to(root.resolve()).as_posix()
         parts = p.relative_to(inbox).parts
         if parts[0] == "templates":
             continue                      # 模板不是需求
         if p.parent.name == "需求分析员":
-            continue                      # 翻译稿不是原件，归 G1 管
+            continue                      # 数据口径报告不是原件，归 G1 管
         if p.parent.name != "反馈者":
             errors.append(f"目录不合规: {rel} —— 原始需求必须在 <需求目录>/反馈者/ 下，不允许平铺")
             continue
@@ -78,8 +80,18 @@ def main(argv: list[str]) -> int:
         digest = reg.sha256_of(f)
         if digest != row.get("sha256"):
             errors.append(f"hash 不一致: {rel} —— 原件在登记后被修改过（登记 {row.get('sha256')[:12]}… 当前 {digest[:12]}…）")
-        for e in reg.check_template(f.read_text(encoding="utf-8")):
-            errors.append(f"{rel}: {e}")
+        if f.suffix.lower() == ".md":
+            for e in reg.check_template(f.read_text(encoding="utf-8")):
+                errors.append(f"{rel}: {e}")
+        else:
+            # xlsx 等二进制原件：跳过 md 五段模板检查，但必须能提取到文本，否则是空文件不该登记
+            try:
+                extracted = reg._extract_text(f).strip()
+            except Exception as exc:  # noqa: BLE001  提取失败要暴露出来
+                errors.append(f"{rel}: 无法提取 xlsx 文本（{exc}）")
+            else:
+                if not extracted:
+                    errors.append(f"{rel}: xlsx 原件提取不到文本——空文件不该登记")
 
     on_disk = {f.resolve().relative_to(root.resolve()).as_posix() for f in files}
     for rel in by_path:

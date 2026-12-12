@@ -35,7 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REQ_ROOT = ROOT / "requirements"
 TZ = timezone(timedelta(hours=8))
-TYPES = ["conversation", "query", "artifact", "progress", "todo", "gate"]
+TYPES = ["conversation", "query", "artifact", "progress", "todo", "gate", "rollback"]
 
 # 每类的必填字段（schema 只管结构，这里管"这一类必须写什么"）
 REQUIRED_BY_TYPE = {
@@ -45,6 +45,8 @@ REQUIRED_BY_TYPE = {
     "progress": ["stage", "state", "summary"],
     "todo": ["text", "owner", "status"],
     "gate": ["gate", "result"],
+    # 修改/回退记录：改了什么（path）+ 为什么改（reason，回退必须有动机，否则别改）
+    "rollback": ["path", "reason"],
 }
 
 
@@ -115,6 +117,12 @@ def validate_entry(e: dict) -> list[str]:
             errs.append("todo 关单/追踪需要 todo_id（T-YYYYMMDD-NN）")
         if e.get("status") in ("done", "dropped") and not e.get("todo_id"):
             errs.append("todo 关单必须带 todo_id 指向原条目")
+    # 回退/修改记录：能说清"改前是什么、改后是什么、为什么改"才算留痕
+    if t == "rollback":
+        if not e.get("reason") or len(str(e.get("reason", ""))) < 4:
+            errs.append("rollback 必须写 reason（为什么改/为什么回退，至少要能看懂）")
+        if e.get("hash_before") and not e.get("hash_after"):
+            errs.append("rollback 写了 hash_before 就必须写 hash_after（过程要完整）")
     return errs
 
 

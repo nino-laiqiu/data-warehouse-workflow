@@ -277,7 +277,7 @@ def act_journal(run_id_: str, type_: str | None) -> dict:
 
 
 def _track_complete(req: str, n: int) -> list:
-    """某条轨道是否交付完成：sql/ 里有脚本，且两个说明文件都在。返回缺什么。"""
+    """某条轨道是否交付完成：sql/ 里有脚本，且交付物齐全（问题清单.md，或历史需求的 design-notes.md + self-check.md）。返回缺什么。"""
     d = ROOT / "requirements" / req / "需求开发员" / f"developer-{n}"
     if not d.exists():
         return [f"developer-{n}/ 目录不存在"]
@@ -287,9 +287,11 @@ def _track_complete(req: str, n: int) -> list:
         sqls = [p for p in d.glob("*.sql")]
     if not sqls:
         miss.append(f"developer-{n}/ 里没有 .sql（sql/ 或根目录）")
-    for f in ("design-notes.md", "self-check.md"):
-        if not (d / f).exists():
-            miss.append(f"developer-{n}/{f}")
+    # 交付物等价组：问题清单.md（新），或 design-notes.md + self-check.md（历史需求）
+    has_new = (d / "问题清单.md").exists()
+    has_old = (d / "design-notes.md").exists() and (d / "self-check.md").exists()
+    if not has_new and not has_old:
+        miss.append(f"developer-{n}/ 缺交付物（问题清单.md，或历史需求的 design-notes.md + self-check.md）")
     return miss
 
 

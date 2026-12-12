@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""sk-req-validate：G1 门禁——翻译稿能不能开工。
+"""sk-req-validate：G1 门禁——数据口径报告（需求分析员的唯一指定开发文档）能不能开工。
 
-    python skills/sk-req-validate/validate.py --doc requirements/渠道GMV日报需求20261122/需求分析员/REQ-20261122-01.md
+    python skills/sk-req-validate/validate.py --doc requirements/<需求目录>/需求分析员/REQ-20261122-01.md
     python skills/sk-req-validate/validate.py --doc ... --json
 
-纯标准库、只读。检查 8 段、待确认项、sha256 溯源、本体引用、验收标准可断言。
+纯标准库、只读。检查 8 段（含可选的 §0 数据探查结论段，多段不报错）、待确认项、
+sha256 溯源、本体引用、验收标准可断言。
 """
 
 from __future__ import annotations
@@ -87,11 +88,11 @@ def main(argv: list[str]) -> int:
     errors: list[str] = []
     warnings: list[str] = []
 
-    # 0. 审阅状态：草稿/复核中的翻译稿不算过门（状态由 tools/req_review.py 管）
+    # 0. 审阅状态：草稿/复核中的数据口径报告不算过门（状态由 tools/req_review.py 管）
     for rid in sorted(set(REQ_RE.findall(text))):
         st_file = doc_path.parent / "_review" / f"{rid}.json"
         if doc_path.parent.name == "_draft":
-            errors.append(f"这是草案（{doc_path.parent.name}/），不是正式翻译稿——确认后用 req_review.py promote")
+            errors.append(f"这是草案（{doc_path.parent.name}/），不是正式数据口径报告——确认后用 req_review.py promote")
         elif st_file.exists():
             st = json.loads(st_file.read_text(encoding="utf-8"))
             status = st.get("status")
@@ -176,12 +177,13 @@ def main(argv: list[str]) -> int:
     if "--json" in argv:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
-        print(f"{doc_path.name}: {len(sections)}/8 段")
+        present = len([n for n in sections if 1 <= n <= len(REQUIRED_SECTIONS)])
+        print(f"{doc_path.name}: {present}/8 段" + ("（另含 §0 数据探查结论）" if 0 in sections else ""))
         for e in errors:
             print(f"  [FAIL] {e}")
         for w in warnings:
             print(f"  [WARN] {w}")
-        print("PASS：翻译稿可开工（G1）" if not errors else f"FAIL：{len(errors)} 个问题")
+        print("PASS：数据口径报告可开工（G1）" if not errors else f"FAIL：{len(errors)} 个问题")
     return 0 if not errors else 1
 
 

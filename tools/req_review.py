@@ -170,7 +170,7 @@ def cmd_round(a: dict) -> int:
 
 
 def cmd_promote(a: dict) -> int:
-    """把 _draft/<REQ>.md 提升为正式翻译稿位置。"""
+    """把 _draft/<REQ>.md 提升为正式数据口径报告位置。"""
     req_id = a["--req-id"]
     st = load(req_id)
     d = req_dir(req_id)
@@ -256,7 +256,7 @@ def cmd_check(a: dict) -> int:
     if doc and not (ROOT / doc).exists():
         errs.append(f"文档不存在: {doc}")
     if not doc:
-        errs.append("还没有指向翻译稿（init 时文档不存在，写完后重跑 init --force 或手工填 doc）")
+        errs.append("还没有指向数据口径报告（init 时文档不存在，写完后重跑 init --force 或手工填 doc）")
     if st.get("status") == "confirmed":
         open_q = [q["id"] for q in st["questions"] if q["blocking"] and not q["answer"]]
         if open_q:

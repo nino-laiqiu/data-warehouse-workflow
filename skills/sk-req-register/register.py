@@ -154,7 +154,23 @@ def main(argv: list[str]) -> int:
                 f"需求目录「{req_dir}」的日期 {date_in_dir} 与需求编号 {req_id} 的日期不一致"
             )
 
-    errors = layout_errs + check_template(path.read_text(encoding="utf-8"))
+    # 模板五段检查只对 .md 原件有意义：xlsx/docx 等原始格式（2026-12-12 起支持）
+    # 没有 md 表格，生搬模板会把合法原件打成不合格。
+    # 对非 md 元件只做最低限度的"内容非空"检查，模板约束由需求分析员翻译时补。
+    suffix = path.suffix.lower()
+    if suffix == ".md":
+        content_errs = check_template(path.read_text(encoding="utf-8"))
+    else:
+        content_errs = []
+        raw_note = f"原件是 {suffix or '未知'} 格式，跳过 md 五段模板检查；来源三要素仍需在登记命令里给全"
+        try:
+            text = _extract_text(path)
+            if not text.strip():
+                content_errs.append("提取不到任何文本，原件可能是空文件或加密/损坏的表格")
+        except Exception as e:
+            content_errs.append(f"无法读取文件内容（{e}）——xlsx 请用受支持的格式，仍是空文件就拒收")
+
+    errors = layout_errs + content_errs
     if errors:
         print(json.dumps({"ok": False, "errors": errors}, ensure_ascii=False, indent=2))
         return 1
@@ -193,7 +209,10 @@ def main(argv: list[str]) -> int:
         "submitted_at": args.submitted_at.strip(),
         "registered_at": datetime.now(CST).replace(microsecond=0).isoformat(),
         "title": (args.title or first_title(path)).strip(),
+        "format": suffix or "unknown",
     }
+    if suffix != ".md":
+        entry["note"] = raw_note
     if not args.dry_run:
         registry_path.parent.mkdir(parents=True, exist_ok=True)
         with registry_path.open("a", encoding="utf-8") as f:
@@ -207,10 +226,40 @@ def main(argv: list[str]) -> int:
 
 
 def first_title(path: Path) -> str:
+    if path.suffix.lower() == ".xlsx":
+        try:
+            text = _extract_text(path)
+            for line in text.splitlines():
+                s = line.strip()
+                if s:
+                    return s[:80]
+        except Exception:
+            pass
+        return path.stem
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("# "):
             return line[2:].strip()
     return path.stem
+
+
+def _extract_text(path: Path) -> str:
+    """非 md 原件：xlsx 用仓库自带的 xlsx_text 提取；其它格式尽力而为。"""
+    suffix = path.suffix.lower()
+    if suffix == ".xlsx":
+        import zipfile  # noqa: WPS433 局部导入，避免顶层加载开销
+        import sys as _sys
+        from xml.etree import ElementTree as ET
+
+        # 复用 tools/xlsx_text.py 的逻辑（与本仓库工具保持一致）
+        tools_dir = Path(__file__).resolve().parents[2] / "tools"
+        if str(tools_dir) not in _sys.path:
+            _sys.path.insert(0, str(tools_dir))
+        from xlsx_text import xlsx_text  # type: ignore
+        return xlsx_text(path, max_lines=200)
+    try:
+        return path.read_text(encoding="utf-8", errors="replace")
+    except Exception:
+        return ""
 
 
 if __name__ == "__main__":

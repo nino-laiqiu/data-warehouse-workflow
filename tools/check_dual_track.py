@@ -2,14 +2,15 @@
 # -*- coding: utf-8 -*-
 """G2 门禁：双轨独立完成的机器可查部分。
 
-G2 原文有四条：
-  1. 两轨都有 sql/、design-notes.md、self-check.md，缺一即失败
+G2 原文有五条：
+  1. 两轨都有 sql/ 与交付物（问题清单.md，旧需求允许 design-notes.md + self-check.md），缺一即失败
   2. 两轨 SQL 的 sha256 不相同（相同 = 抄袭或串通）
   3. journal 中无跨轨读取事件
-  4. design-notes 里标记 needs-confirmation 的假设，不得同时出现在已完成产出中
+  4. 交付物里标记 needs-confirmation 的假设，不得同时出现在已完成产出中
+  5. 每次回退/修改必须记 rollback（改了什么 + 为什么改）
 
 其中 3 需要"谁读了文件"的执行证据，4 需要语义判断——本脚本只做能机械判定的部分，
-并把两条判不了的原因打出来，避免门禁看起来比实际更严。
+并把判不了的原因打出来，避免门禁看起来比实际更严。
 
 用法：
   python tools/check_dual_track.py --req 渠道GMV日报需求20261122
@@ -28,7 +29,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TRACKS = ("developer-1", "developer-2")
-REQUIRED = ("design-notes.md", "self-check.md")
+# 交付物：新约定 问题清单.md；历史需求（渠道GMV/画像标签）是 design-notes.md + self-check.md，
+# 两者并存视为等价交付物。校验时等价组里任一满足即可。
+DELIVERY_SETS = (
+    ("问题清单.md",),
+    ("design-notes.md", "self-check.md"),
+)
 SIMILAR_WARN = 0.90   # 行级相似度超过它，提示"可能趋同"
 SIMILAR_FAIL = 0.98   # 超过它且有文件 sha 相同，直接判失败
 
@@ -63,11 +69,13 @@ def collect(track_dir: Path) -> dict:
         "missing": [],
         "sha256": {f.name: sha256_file(f) for f in files},
     }
-    for name in REQUIRED:
-        if not (track_dir / name).is_file():
-            info["missing"].append(name)
+    # 交付物：等价组里任一满足即算有；都不满足才记 missing
     if not files:
         info["missing"].append("sql/*.sql")
+    has_new = all((track_dir / s).is_file() for s in DELIVERY_SETS[0])
+    has_old = all((track_dir / s).is_file() for s in DELIVERY_SETS[1])
+    if not has_new and not has_old:
+        info["missing"].append("交付物（问题清单.md，或历史需求的 design-notes.md + self-check.md）")
     return info
 
 
@@ -75,6 +83,30 @@ def similarity(a: list[str], b: list[str]) -> float:
     if not a or not b:
         return 0.0
     return difflib.SequenceMatcher(a=a, b=b, autojunk=False).ratio()
+
+
+def check_rollback(run: Path) -> list[str]:
+    """机械可判的回退留痕：rollback 类事件必须带 path 与 reason。
+
+    语义部分（"这次回退是不是真的对应一次修改"）判不了，这里只保证"记了、且记全了"。
+    历史需求在 rollback 类型引入前没有这类事件，属于正常，不在此报错。
+    """
+    jp = run / "journal.jsonl"
+    if not jp.exists():
+        return []  # 还没任何 journal，等 G2 其他项先过
+    errs = []
+    try:
+        entries = [json.loads(ln) for ln in jp.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    except json.JSONDecodeError as e:
+        return [f"journal.jsonl 不是合法 JSON：{e}"]
+    for i, e in enumerate(entries, 1):
+        if e.get("type") != "rollback":
+            continue
+        if not e.get("path"):
+            errs.append(f"journal 第 {i} 行 rollback 缺 path（改了什么）")
+        if not e.get("reason") or len(str(e.get("reason", ""))) < 4:
+            errs.append(f"journal 第 {i} 行 rollback 缺 reason（为什么改，至少要能看懂）")
+    return errs
 
 
 NEGATION = re.compile(r"(未|没有|不|禁止|勿|别|no\s|not\s)", re.IGNORECASE)
@@ -159,8 +191,13 @@ def main() -> int:
         if leak:
             problems.append(f"{name}: 产物里出现另一轨标识 {other}（跨轨读取的物证）: {', '.join(leak)}")
 
-    # 4. 无法机械判定的两条，明确说出来
-    warns.append("G2-3「journal 无跨轨读取事件」当前无法验证：没有任何代码记录"
+    # 4. 回退/修改必须留痕（机械部分：rollback 类事件存在性 + 必填字段）
+    rollback_check = check_rollback(run)
+    if rollback_check:
+        problems.extend(rollback_check)
+
+    # 5. 无法机械判定的两条，明确说出来
+    warns.append("G2 原文第 3 条「journal 无跨轨读取事件」当前无法验证：没有任何代码记录"
                  "「谁读了哪个路径」，隔离目前是声明式的（角色提示词里写 must_not_read）")
 
     result = {

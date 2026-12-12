@@ -15,7 +15,7 @@ defaults:
 lane_b_develop:
   purpose: 数仓开发工程师：需求 → 双轨实现 → 比对裁决 → 可上线的表与指标
   cadence: day
-  tracks: 2                     # 双轨制：同一份翻译稿，两个独立实现
+  tracks: 2                     # 双轨制：同一份数据口径报告，两个独立实现
   stages:
     - id: P0
       name: 需求入库
@@ -39,8 +39,8 @@ lane_b_develop:
       name: 双轨开发
       agent: developer-1 ∥ developer-2（并行，互不可见）
       skills: [sk-sql-ddl, sk-sql-dml, sk-sql-guard]
-      in: requirements/<需求目录>/需求分析员/REQ-*.md 翻译稿 + ontology + knowledge
-      out: requirements/<需求目录>/需求开发员/developer-{1,2}/（sql + design-notes.md + self-check.md）
+      in: requirements/<需求目录>/需求分析员/REQ-*.md（数据口径报告：统一口径，双轨唯一指定开发文档，待确认项为空）
+      out: requirements/<需求目录>/需求开发员/developer-{1,2}/（sql/*.sql + 问题清单.md）
       gate: G2
       depends_on: [P1]
       parallel_tracks: [developer-1, developer-2]   # 唯一允许并行的 stage
@@ -154,14 +154,15 @@ lane_a_analyze:
 cross_cutting:
   - role: chronicler
     writes: requirements/<需求目录>/需求开发员/journal.jsonl
-    events: [conversation, artifact, gate]
+    events: [conversation, query, artifact, rollback, progress, todo, gate]
     when: 每个 stage 开始与结束、每次产物变更、每次门禁判定
 
 # 硬规则：写在流程定义里，不靠人记
 hard_rules:
   - 双轨隔离：developer-1 与 developer-2 不得读取对方目录，违反即 G2 失败
-  - 监督者不与开发者并行：P3 必须在 P2 两轨都交付完成（sql/ + design-notes.md + self-check.md）后才开始；
+  - 监督者不与开发者并行：P3 必须在 P2 两轨都交付完成（sql/*.sql + 问题清单.md）后才开始；
     拿半成品比对，等于用不完整的信息做裁决
+  - 每次回退/修改必须记 rollback：改了什么（path + hash）+ 为什么改（reason），没有理由的修改不算留痕
   - P2 期间禁止任何"对齐一下"的沟通；分歧留到 P3 由 supervisor 裁决
   - 口径冲突一律退回 P1，supervisor 不得自行拍定
   - A 线 SQL 只能只读，且必须带 dt 分区过滤（<=90 天）

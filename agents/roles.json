@@ -43,15 +43,17 @@
       ],
       "inputs": [
         "<需求目录>/反馈者/REQ-*.md",
+        "<需求目录>/反馈者/REQ-*.xlsx",
         "ontology/**",
         "knowledge/wiki/**"
       ],
       "outputs": [
         "<需求目录>/需求分析员/REQ-*.md",
+        "<需求目录>/需求分析员/探查/**",
         "<run>/本体变更/ontology_delta.json",
         "<run>/质量/dq_rules.json"
       ],
-      "notes": "三段职责：① 收需求并登记（P0/G0）；② 翻译成可开工规格（P1/G1），业务名词三种结局=命中本体/提 delta/进待确认项，待确认项非空不许进 P2；③ 把验收标准变成可执行的质量规则（P4/G4）。另兼 A 线结论生成（A5）。不写 SQL 产物，不裁决方案。"
+      "notes": "四段职责：① 收需求并登记（P0/G0），原始需求支持 md 与 xlsx（xlsx 用 tools/xlsx_text.py 解析，跳过 md 五段模板检查）；② 翻译成可开工的数据口径报告（P1/G1）：读取原始需求 + wiki 查证 + 数据探查，业务名词三种结局=命中本体/提 delta/进待确认项，待确认项非空不许进 P2；数据口径报告是全流程唯一指定开发文档，双轨开发者只读它；③ 把验收标准变成可执行的质量规则（P4/G4）；④ 数据探查产物（探查 SQL/结论）落在 <需求目录>/需求分析员/探查/，作为口径的实证依据。另兼 A 线结论生成（A5）。不写 SQL 产物，不裁决方案。"
     },
     {
       "id": "developer-1",
@@ -84,12 +86,11 @@
       ],
       "outputs": [
         "<run>/developer-1/sql/*.sql",
-        "<run>/developer-1/design-notes.md",
-        "<run>/developer-1/self-check.md",
+        "<run>/developer-1/问题清单.md",
         "<run>/血缘/lineage.json",
         "<run>/血缘/dag_*.py"
       ],
-      "notes": "P2 双轨之一，与 developer-2 并行且互不可见（看得见就会趋同，比对失去信息量）。P3 裁决后隔离解除，由它落地血缘与调度（P5/G5）——同一个实现者接手自己的最终脚本，比第三人重新读一遍更省事。 P2 只读需求稿与本体/知识；P5 才读 监督者/final/*.sql 接手落地。"
+      "notes": "P2 双轨之一，与 developer-2 并行且互不可见（看得见就会趋同，比对失去信息量）。交付 sql/*.sql + 问题清单.md：问题清单写清每一个假设、取舍、自查结果，它是监督者比对的第一手材料。P3 裁决后隔离解除，由它落地血缘与调度（P5/G5）——同一个实现者接手自己的最终脚本，比第三人重新读一遍更省事。 P2 只读需求稿与本体/知识；P5 才读 监督者/final/*.sql 接手落地。"
     },
     {
       "id": "developer-2",
@@ -119,8 +120,7 @@
       ],
       "outputs": [
         "<run>/developer-2/sql/*.sql",
-        "<run>/developer-2/design-notes.md",
-        "<run>/developer-2/self-check.md"
+        "<run>/developer-2/问题清单.md"
       ],
       "notes": "P2 双轨之一，与 developer-1 并行且互不可见。两轨 SQL 的 sha256 必须不同，否则 G2 判失败（说明其中一轨在抄）。P3 之后退场，不再参与落地。"
     },
@@ -187,7 +187,7 @@
         "<run>/交付/上线单.md",
         "<run>/交付/口径变更说明.md"
       ],
-      "notes": "记录六类事件：conversation（问答/决策）、query（查询 SQL，必须走 --sql-file 并算 sql_hash）、artifact（产物修改，记 path + hash_before/after）、progress（进展，started/done/blocked，blocked 必须写 next）、todo（待办，编号 T-YYYYMMDD-NN，开单与关单都追加）、gate（门禁判定）。三条硬规则：只追加不修改、不存原文只存摘要+引用、不参与决策。P6 交付文档由它汇总——素材是 journal + final SQL + 翻译稿；与需求原文的偏差由需求分析员给出，它只如实写、不改口径。写入口 tools/journal.py，说明 docs/追踪.md。"
+      "notes": "记录七类事件：conversation（问答/决策：每次问答 + 模型的回答）、query（查询 SQL，必须走 --sql-file 并算 sql_hash，对应「查数 SQL」）、artifact（验证脚本/产物创建修改，记 path + hash_before/after，对应「验证脚本」）、rollback（修改/回退记录：每次回退改了什么 path + 为什么改 reason，对应「修改记录」）、progress（进展，started/done/blocked，blocked 必须写 next）、todo（待办，编号 T-YYYYMMDD-NN，开单与关单都追加）、gate（门禁判定）。按 <需求名称> 划分，全程留痕。三条硬规则：只追加不修改、不存原文只存摘要+引用、不参与决策。P6 交付文档由它汇总——素材是 journal + final SQL + 数据口径报告；与需求原文的偏差由需求分析员给出，它只如实写、不改口径。写入口 tools/journal.py，说明 docs/追踪.md。"
     }
   ]
 }
