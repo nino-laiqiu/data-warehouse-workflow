@@ -35,3 +35,6 @@
 | 2026-12-12 | `wiki/01-命名与词根.md` | 扩充词根表：新增 | knowledge/wiki/README.md, docs/SQL开发经验11条.md, docs/核心能力与自动化.md, knowledge/词根缺失.md, requirements/渠道GMV日报需求20261122/需求开发员/监督者/comparison.md | 人 |
 | 2026-12-12 | `特殊词.md` | 扩充词根表：新增 | docs/SQL开发经验11条.md, knowledge/wiki/01-命名与词根.md, knowledge/词根缺失.md, tools/check_naming.py | 人 |
 | 2026-12-12 | `词根缺失.md` | 扩充词根表：新增 | docs/SQL开发经验11条.md, knowledge/wiki/01-命名与词根.md, knowledge/特殊词.md, tools/check_naming.py | 人 |
+| 2026-12-12 | `wiki/01-命名与词根.md` | 扩充词根表：新增 | knowledge/wiki/README.md, docs/SQL开发经验11条.md, docs/核心能力与自动化.md, knowledge/index.md, knowledge/词根缺失.md | 人 |
+| 2026-12-12 | `特殊词.md` | 扩充词根表：新增 | docs/SQL开发经验11条.md, knowledge/index.md, knowledge/wiki/01-命名与词根.md, knowledge/词根缺失.md, tools/check_naming.py | 人 |
+| 2026-12-12 | `词根缺失.md` | 扩充词根表：新增 | docs/SQL开发经验11条.md, docs/全局规范.md, knowledge/index.md, knowledge/wiki/01-命名与词根.md, knowledge/特殊词.md | 人 |

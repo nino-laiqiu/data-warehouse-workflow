@@ -1,0 +1,474 @@
+{
+  "generated_at": "2026-12-12T17:29:51+08:00",
+  "week": "2026-W50",
+  "summary": {
+    "checks_total": 20,
+    "checks_passed": 19,
+    "dims": {
+      "gate": 0,
+      "flow": 7,
+      "asset": 1,
+      "hygiene": 1
+    },
+    "block": 1
+  },
+  "checks": [
+    {
+      "name": "本体校验",
+      "group": "门禁",
+      "cmd": [
+        "./ontology/schema/validate.py"
+      ],
+      "optional": false,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "name": "角色定义",
+      "group": "门禁",
+      "cmd": [
+        "./tools/check_agents.py"
+      ],
+      "optional": false,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "name": "目录布局",
+      "group": "门禁",
+      "cmd": [
+        "./tools/check_layout.py"
+      ],
+      "optional": false,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "name": "技能引用",
+      "group": "门禁",
+      "cmd": [
+        "./tools/check_skills.py"
+      ],
+      "optional": false,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "name": "流程顺序",
+      "group": "门禁",
+      "cmd": [
+        "./tools/check_pipeline.py"
+      ],
+      "optional": false,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "name": "知识链接",
+      "group": "门禁",
+      "cmd": [
+        "./tools/check_wiki.py"
+      ],
+      "optional": false,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "name": "知识变更登记",
+      "group": "门禁",
+      "cmd": [
+        "./tools/wiki_impact.py",
+        "--check"
+      ],
+      "optional": false,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "name": "需求登记 G0",
+      "group": "门禁",
+      "cmd": [
+        "./skills/sk-req-register/validate.py"
+      ],
+      "optional": false,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "name": "报告 G1 渠道GMV日报需求20261122",
+      "group": "门禁",
+      "cmd": [
+        "./skills/sk-req-validate/validate.py",
+        "--doc",
+        "requirements/渠道GMV日报需求20261122/需求分析员/REQ-20261122-01.md"
+      ],
+      "optional": false,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "name": "对比报告 渠道GMV日报需求20261122",
+      "group": "门禁",
+      "cmd": [
+        "./tools/validate_contracts.py",
+        "requirements/渠道GMV日报需求20261122/需求开发员/监督者/comparison_report.json"
+      ],
+      "optional": false,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "name": "留痕格式 渠道GMV日报需求20261122",
+      "group": "门禁",
+      "cmd": [
+        "./tools/validate_contracts.py",
+        "requirements/渠道GMV日报需求20261122/需求开发员/journal.jsonl",
+        "--lines",
+        "--schema",
+        "contracts/journal_entry.schema.json"
+      ],
+      "optional": false,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "name": "留痕完整性 渠道GMV日报需求20261122",
+      "group": "门禁",
+      "cmd": [
+        "./tools/journal.py",
+        "check",
+        "--req",
+        "渠道GMV日报需求20261122"
+      ],
+      "optional": false,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "name": "报告 G1 画像标签需求20261122",
+      "group": "门禁",
+      "cmd": [
+        "./skills/sk-req-validate/validate.py",
+        "--doc",
+        "requirements/画像标签需求20261122/需求分析员/REQ-20261122-02.md"
+      ],
+      "optional": false,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "name": "试跑质检 G3B 画像标签需求20261122",
+      "group": "门禁",
+      "cmd": [
+        "./tools/trial_run.py",
+        "--req",
+        "画像标签需求20261122",
+        "--check"
+      ],
+      "optional": false,
+      "ok": false,
+      "reason": "[FAIL] 试跑未连环境（blocked），且没有豁免：G3B 不放行。"
+    },
+    {
+      "name": "质量规则 G4 画像标签需求20261122",
+      "group": "门禁",
+      "cmd": [
+        "./tools/check_dq.py",
+        "requirements/画像标签需求20261122/需求开发员/质量/dq_rules.json"
+      ],
+      "optional": false,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "name": "血缘 G5 画像标签需求20261122",
+      "group": "门禁",
+      "cmd": [
+        "./tools/check_lineage.py",
+        "requirements/画像标签需求20261122/需求开发员/血缘/lineage.json"
+      ],
+      "optional": false,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "name": "对比报告 画像标签需求20261122",
+      "group": "门禁",
+      "cmd": [
+        "./tools/validate_contracts.py",
+        "requirements/画像标签需求20261122/需求开发员/监督者/comparison_report.json"
+      ],
+      "optional": false,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "name": "留痕格式 画像标签需求20261122",
+      "group": "门禁",
+      "cmd": [
+        "./tools/validate_contracts.py",
+        "requirements/画像标签需求20261122/需求开发员/journal.jsonl",
+        "--lines",
+        "--schema",
+        "contracts/journal_entry.schema.json"
+      ],
+      "optional": false,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "name": "审阅状态 REQ-20261122-02",
+      "group": "门禁",
+      "cmd": [
+        "./tools/req_review.py",
+        "check",
+        "--req-id",
+        "REQ-20261122-02"
+      ],
+      "optional": false,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "name": "留痕完整性 画像标签需求20261122",
+      "group": "门禁",
+      "cmd": [
+        "./tools/journal.py",
+        "check",
+        "--req",
+        "画像标签需求20261122"
+      ],
+      "optional": false,
+      "ok": true,
+      "reason": ""
+    }
+  ],
+  "ontology": {
+    "files": 17,
+    "status": {
+      "draft": 17
+    },
+    "stale_draft": []
+  },
+  "skills": {
+    "implemented": [
+      "sk-req-register",
+      "sk-req-validate",
+      "sk-sql-ddl",
+      "sk-sql-dml",
+      "sk-sql-guard"
+    ],
+    "spec_only": [
+      "sk-doc-assemble",
+      "sk-dq-gen",
+      "sk-lin-build",
+      "sk-ont-validate",
+      "sk-qry-check",
+      "sk-qry-gen",
+      "sk-qry-intent",
+      "sk-qry-locate",
+      "sk-spec-align",
+      "sk-sql-diff",
+      "sk-trial-run"
+    ],
+    "referenced": [
+      "sk-doc-assemble",
+      "sk-dq-gen",
+      "sk-lin-build",
+      "sk-ont-validate",
+      "sk-qry-check",
+      "sk-qry-gen",
+      "sk-qry-intent",
+      "sk-qry-locate",
+      "sk-req-register",
+      "sk-req-validate",
+      "sk-sql-ddl",
+      "sk-sql-diff",
+      "sk-sql-dml",
+      "sk-sql-guard",
+      "sk-trial-run"
+    ],
+    "pending": [],
+    "orphan": []
+  },
+  "contracts": {
+    "have": [
+      "analysis",
+      "comparison_report",
+      "dq_rules",
+      "intent",
+      "journal_entry",
+      "lineage",
+      "metric_spec",
+      "model_design",
+      "ontology_delta",
+      "qa_ingest_request",
+      "qa_record",
+      "requirement",
+      "trial_run",
+      "verification_report"
+    ],
+    "missing": [],
+    "designed": 9
+  },
+  "knowledge": {
+    "files": 11,
+    "chunks": 12,
+    "uncovered": []
+  },
+  "journals": {
+    "requirements": [
+      {
+        "requirement": "渠道GMV日报需求20261122",
+        "events": 10,
+        "open_todos": [
+          "T-20261128-05",
+          "T-20261128-06"
+        ],
+        "blocked_days": 14,
+        "gates": {
+          "G2": "pass",
+          "G0": "pass",
+          "G1": "pass"
+        },
+        "reached": "G2",
+        "passed_count": 3,
+        "waiting": [
+          "G3",
+          "G3B",
+          "G4",
+          "G5",
+          "G6"
+        ],
+        "anomalies": [],
+        "waived": [],
+        "last_ts": "2026-11-28T11:35:51+08:00"
+      },
+      {
+        "requirement": "画像标签需求20261122",
+        "events": 78,
+        "open_todos": [
+          "T-20261128-02",
+          "T-20261128-03",
+          "T-20261128-04",
+          "T-20261128-07"
+        ],
+        "blocked_days": 14,
+        "gates": {
+          "G0": "pass",
+          "G1": "pass",
+          "G2": "pass",
+          "G3": "pass",
+          "SK-SQL-GUARD": "waived",
+          "G4": "pass",
+          "G6": "pass",
+          "G5": "waived",
+          "G3B": "fail"
+        },
+        "reached": "G6",
+        "passed_count": 7,
+        "waiting": [],
+        "anomalies": [],
+        "waived": [
+          "G5"
+        ],
+        "last_ts": "2026-12-12T17:23:22+08:00"
+      }
+    ]
+  },
+  "hygiene": {
+    "empty_dirs": []
+  },
+  "problems": [
+    {
+      "level": "block",
+      "where": "试跑质检 G3B 画像标签需求20261122",
+      "detail": "[FAIL] 试跑未连环境（blocked），且没有豁免：G3B 不放行。",
+      "dim": "flow"
+    },
+    {
+      "level": "hitl",
+      "where": "渠道GMV日报需求20261122 · G3",
+      "detail": "未过门，需 H2 裁决评审（已挂 14 天）",
+      "dim": "flow"
+    },
+    {
+      "level": "gap",
+      "where": "渠道GMV日报需求20261122 · G3B",
+      "detail": "未过门（已挂 14 天）",
+      "dim": "flow"
+    },
+    {
+      "level": "gap",
+      "where": "渠道GMV日报需求20261122 · G4",
+      "detail": "未过门（已挂 14 天）",
+      "dim": "flow"
+    },
+    {
+      "level": "hitl",
+      "where": "渠道GMV日报需求20261122 · G5",
+      "detail": "未过门，需 H3 上线放行（已挂 14 天）",
+      "dim": "flow"
+    },
+    {
+      "level": "gap",
+      "where": "渠道GMV日报需求20261122 · G6",
+      "detail": "未过门（已挂 14 天）",
+      "dim": "flow"
+    },
+    {
+      "level": "stale",
+      "where": "画像标签需求20261122 · G5",
+      "detail": "有条件放行（waived）：到期前必须补现网证据，否则视为未放行",
+      "dim": "flow"
+    },
+    {
+      "level": "info",
+      "where": "技能",
+      "detail": "11 个技能只有规格（status: spec），实现待排期: sk-doc-assemble, sk-dq-gen, sk-lin-build, sk-ont-validate, sk-qry-check, sk-qry-gen, sk-qry-intent, sk-qry-locate, sk-spec-align, sk-sql-diff, sk-trial-run",
+      "dim": "hygiene"
+    },
+    {
+      "level": "gap",
+      "where": "知识候选",
+      "detail": "3 条候选待审（最老一条 14 天）：C-20261128-02, C-20261128-03, C-20261128-04",
+      "dim": "asset"
+    }
+  ],
+  "hitl_backlog": [
+    {
+      "level": "hitl",
+      "where": "渠道GMV日报需求20261122 · G3",
+      "detail": "未过门，需 H2 裁决评审（已挂 14 天）",
+      "dim": "flow"
+    },
+    {
+      "level": "hitl",
+      "where": "渠道GMV日报需求20261122 · G5",
+      "detail": "未过门，需 H3 上线放行（已挂 14 天）",
+      "dim": "flow"
+    }
+  ],
+  "trend": {
+    "prev_week": "2026-W48",
+    "new": [
+      "技能: 11 个技能只有规格（status: spec），实现待排期: sk-doc-assemble, sk-dq-gen, sk-lin-build, sk-ont-validate, sk-qry-check, sk-qry-gen, sk-qry-intent, sk-qry-locate, sk-spec-align, sk-sql-diff, sk-trial-run",
+      "渠道GMV日报需求20261122 · G3: 未过门，需 H2 裁决评审（已挂 14 天）",
+      "渠道GMV日报需求20261122 · G3B: 未过门（已挂 14 天）",
+      "渠道GMV日报需求20261122 · G4: 未过门（已挂 14 天）",
+      "渠道GMV日报需求20261122 · G5: 未过门，需 H3 上线放行（已挂 14 天）",
+      "渠道GMV日报需求20261122 · G6: 未过门（已挂 14 天）",
+      "知识候选: 3 条候选待审（最老一条 14 天）：C-20261128-02, C-20261128-03, C-20261128-04"
+    ],
+    "resolved": [
+      "技能: 13 个技能只有规格（status: spec），实现待排期: sk-doc-assemble, sk-dq-gen, sk-lin-build, sk-ont-validate, sk-qry-check, sk-qry-gen, sk-qry-intent, sk-qry-locate, sk-spec-align, sk-sql-diff, sk-sql-dml, sk-sql-guard, sk-trial-run",
+      "渠道GMV日报需求20261122 · G3: 未过门，需 H2 裁决评审（已挂 0 天）",
+      "渠道GMV日报需求20261122 · G3B: 未过门（已挂 0 天）",
+      "渠道GMV日报需求20261122 · G4: 未过门（已挂 0 天）",
+      "渠道GMV日报需求20261122 · G5: 未过门，需 H3 上线放行（已挂 0 天）",
+      "渠道GMV日报需求20261122 · G6: 未过门（已挂 0 天）",
+      "知识候选: 3 条候选待审（最老一条 0 天）：C-20261128-02, C-20261128-03, C-20261128-04",
+      "知识索引: 1 个知识文件没有 chunk 索引"
+    ]
+  }
+}

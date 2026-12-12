@@ -359,24 +359,53 @@ def collect() -> dict:
     passed = sum(1 for c in checks if c["ok"])
     weights = {"block": 10, "anomaly": 4, "hitl": 3, "gap": 2, "stale": 1, "info": 0}
     penalty = sum(weights.get(p["level"], 1) for p in problems)
-    score = max(0, 100 - (0 if total == 0 else (total - passed) * 10) - penalty)
 
     week = isoweek()
+
+    # 四维拆开（2026-12-12 起不再合成单一健康分，避免"等人/等环境/缺口"混成一锅）
+    # gate   = 自动门禁：未过门禁 + 门禁顺序倒挂（能靠改代码/补签解决）
+    # flow   = 流程阻塞：等人签字（hitl）、等环境（blocked 无豁免）、豁免过期（stale）
+    # asset  = 资产完备：契约缺 / 技能待建 / 知识未索引 / 候选待审 / 本体草稿（家底，补了才涨）
+    # hygiene= 卫生项：空目录、以及 info 级的提示
+    def _dim(p):
+        lv = p["level"]
+        if lv in ("hitl", "stale"):
+            return "flow"
+        if lv in ("anomaly",):
+            return "gate"
+        if lv == "block":
+            # 环境类阻断（没连上环境且没豁免）不是代码能修的，归流程阻塞
+            if "未连环境" in p.get("detail", "") or "blocked" in p.get("detail", ""):
+                return "flow"
+            return "gate"
+        if lv == "gap":
+            # 需求门禁未过（where 形如 需求 · Gx）是流程没走完，不是资产缺口
+            if " · G" in p.get("where", ""):
+                return "flow"
+            return "asset"
+        return "hygiene"
+
+    dims = {"gate": 0, "flow": 0, "asset": 0, "hygiene": 0}
+    for p in problems:
+        p["dim"] = _dim(p)
+        dims[p["dim"]] += 1
+
     return {
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "week": week,
-        "summary": {"checks_total": total, "checks_passed": passed, "score": score,
+        "summary": {"checks_total": total, "checks_passed": passed,
+                    "dims": dims,
                     "block": sum(1 for p in problems if p["level"] == "block")},
         "checks": checks,
         "ontology": ont, "skills": sk, "contracts": ct, "knowledge": kn,
         "journals": jr, "hygiene": hy, "problems": problems,
         "hitl_backlog": [p for p in problems if p["level"] == "hitl"],
-        "trend": trend(week, score, problems),
+        "trend": trend(week, problems),
     }
 
 
-def trend(week: str, score: int, problems: list[dict]) -> dict:
-    """和上一份报告比：分数变化 + 新增 / 消失的问题。"""
+def trend(week: str, problems: list[dict]) -> dict:
+    """和上一份报告比：四维各自的新增 / 消失问题（不再比单一分数）。"""
     base = ROOT / "runs" / "inspection"
     if not base.exists():
         return {"prev_week": None}
@@ -394,7 +423,6 @@ def trend(week: str, score: int, problems: list[dict]) -> dict:
     cur_keys = {(p.get("where"), p.get("detail")) for p in problems}
     return {
         "prev_week": prev.get("week"),
-        "score_delta": score - prev.get("summary", {}).get("score", score),
         "new": [f"{w}: {d}" for w, d in sorted(cur_keys - prev_keys)],
         "resolved": [f"{w}: {d}" for w, d in sorted(prev_keys - cur_keys)],
     }
@@ -405,12 +433,34 @@ def isoweek() -> str:
     return f"{t.year}-W{t.week:02d}"
 
 
+def dim_icon(dims: dict, key: str) -> str:
+    """按维度当前计数给红黄绿：gate 有 block 红、flow 有等人/豁免 黄、asset 有缺 橙、hygiene 有提示 灰。"""
+    n = dims.get(key, 0)
+    if key == "gate" and dims.get("gate"):
+        return "🔴" if n > 0 else "🟢"
+    if key == "flow" and dims.get("flow"):
+        return "🟡" if n > 0 else "🟢"
+    if key == "asset" and dims.get("asset"):
+        return "🟠" if n > 0 else "🟢"
+    return "⚪" if n > 0 else "🟢"
+
+
 def render_md(r: dict) -> str:
     s = r["summary"]
+    d = s["dims"]
     lines = [
         f"# 数仓工作流巡检报告 · {r['week']}",
         "",
-        f"> 生成时间 {r['generated_at']}　|　健康分 **{s['score']}**　|　门禁 {s['checks_passed']}/{s['checks_total']}　|　阻断问题 {s['block']} 条",
+        f"> 生成时间 {r['generated_at']}　|　门禁通过 {s['checks_passed']}/{s['checks_total']}　|　阻断问题 {s['block']} 条",
+        "",
+        "## 零、四维健康（不再合成单一分数）",
+        "",
+        "| 维度 | 计数 | 含义 |",
+        "|---|---|---|",
+        f"| {dim_icon(d, 'gate')} 门禁 | {d['gate']} 项 | 自动门禁未过 + 门禁顺序倒挂——能靠改代码/补签解决 |",
+        f"| {dim_icon(d, 'flow')} 流程阻塞 | {d['flow']} 项 | 等人签字（HITL）+ 豁免过期（waived 到期）——卡在外部决策 |",
+        f"| {dim_icon(d, 'asset')} 资产完备 | {d['asset']} 项 | 契约缺 / 技能待建 / 知识未索引 / 候选待审 / 本体草稿——补了才涨 |",
+        f"| {dim_icon(d, 'hygiene')} 卫生项 | {d['hygiene']} 项 | 空目录、info 级提示——可清不清 |",
         "",
         "## 一、门禁",
         "",
@@ -454,9 +504,7 @@ def render_md(r: dict) -> str:
     t = r.get("trend", {})
     lines += ["", "## 五、与上周对比", ""]
     if t.get("prev_week"):
-        d = t["score_delta"]
-        arrow = f"（+{d}）" if d > 0 else (f"（{d}）" if d < 0 else "（持平）")
-        lines.append(f"上周 `{t['prev_week']}` → 本周 `{r['week']}`：健康分 {s['score'] - d} → {s['score']} {arrow}")
+        lines.append(f"上周 `{t['prev_week']}` → 本周 `{r['week']}`：按四维看问题增减。")
         if t["new"]:
             lines += ["", "**新增问题**", ""] + [f"- {x}" for x in t["new"]]
         if t["resolved"]:
@@ -484,7 +532,7 @@ def render_md(r: dict) -> str:
         recs.append(f"补契约 `{r['contracts']['missing'][0]}`，它挡着对应阶段没法自动验。")
     if r["knowledge"]["uncovered"]:
         recs.append("给未索引的知识文件补 chunk，否则 LLM 检索不到它们，等于白写。")
-    recs.append("跑一次 `python tools/inspect.py` 对比上周分数，看是进步还是原地踏步。")
+    recs.append("跑一次 `python tools/inspect.py` 对比上周问题清单（新增 vs 消失），看四维是进步还是原地踏步。")
     lines += [f"{i}. {t}" for i, t in enumerate(recs, 1)]
     return "\n".join(lines) + "\n"
 
@@ -497,7 +545,8 @@ def main(argv: list[str]) -> int:
     md = render_md(report)
 
     s = report["summary"]
-    print(f"巡检 {report['week']}　健康分 {s['score']}　门禁 {s['checks_passed']}/{s['checks_total']}　阻断 {s['block']}")
+    d = s["dims"]
+    print(f"巡检 {report['week']}　门禁 {s['checks_passed']}/{s['checks_total']}　四维 门禁 {d['gate']} / 阻塞 {d['flow']} / 资产 {d['asset']} / 卫生 {d['hygiene']}　阻断 {s['block']}")
     for p in report["problems"][:12]:
         print(f"  [{p['level']}] {p['where']}: {p['detail']}")
     if len(report["problems"]) > 12:
